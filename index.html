@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Quotation</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+padding:20px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+background:white;
+padding:25px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.letterhead{
+text-align:center;
+border-bottom:3px solid #444;
+padding-bottom:10px;
+margin-bottom:15px;
+}
+
+.companyName{
+font-size:28px;
+font-weight:bold;
+}
+
+.companyInfo{
+font-size:13px;
+margin-top:5px;
+}
+
+.title{
+text-align:center;
+font-size:24px;
+font-weight:bold;
+margin:15px 0;
+}
+
+.topSection{
+display:flex;
+justify-content:space-between;
+margin-bottom:20px;
+}
+
+.leftBox,.rightBox{
+width:48%;
+}
+
+.billBox{
+font-size:18px;
+font-weight:bold;
+margin-top:10px;
+}
+
+input{
+width:100%;
+padding:8px;
+border:2px solid #444;
+background:#fafafa;
+box-sizing:border-box;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+table-layout:fixed;
+}
+
+th{
+background:#333;
+color:white;
+padding:10px;
+border:2px solid black;
+}
+
+td{
+border:2px solid black;
+padding:4px;
+}
+
+.itemInput{
+width:100%;
+padding:8px;
+border:1px solid #777;
+background:#fff8dc;
+box-sizing:border-box;
+}
+
+.itemInput:focus{
+background:#fff3a6;
+outline:none;
+}
+
+.amount{
+text-align:right;
+padding-right:8px;
+}
+
+button{
+margin-top:10px;
+padding:8px 15px;
+border:none;
+background:#333;
+color:white;
+cursor:pointer;
+}
+
+.deleteBtn{
+background:#cc0000;
+}
+
+.totals{
+width:360px;
+margin-left:auto;
+margin-top:20px;
+}
+
+.totals td{
+border:2px solid black;
+padding:8px;
+}
+
+.totalRow{
+background:#333;
+color:white;
+font-weight:bold;
+}
+
+.words{
+margin-top:15px;
+font-weight:bold;
+}
+
+.no-print{}
+
+@media print{
+
+.no-print{
+display:none !important;
+}
+
+body{
+background:white;
+}
+
+.container{
+box-shadow:none;
+padding:0;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<select id="firm" class="no-print" onchange="changeFirm()">
+<option value="savaliya">Savaliya Metal Mart</option>
+<option value="narayan">Narayan Trading Company</option>
+<option value="ambica">Ambica Sales Agency</option>
+</select>
+
+<div class="letterhead" id="letterhead">
+
+<div class="companyName">SAVALIYA METAL MART</div>
+
+<div class="companyInfo">
+WHOLESALER OF ALL KIND OF METAL<br>
+Near Gokul Shopping Center, Kachhiyawad, Nadiad<br>
+Mobile: 9428486708<br>
+GST No: 24AHNPS0574M1ZS
+</div>
+
+</div>
+
+<div class="title">SALES QUOTATION</div>
+
+<div class="topSection">
+
+<div class="leftBox">
+<div class="billBox">
+Estimated Bill : ₹ <span id="estimatedBill">0</span>
+</div>
+</div>
+
+<div class="rightBox">
+
+<b>Quotation To</b>
+
+<input type="text" placeholder="Customer Name">
+
+<label>Date</label>
+
+<input type="date">
+
+</div>
+
+</div>
+
+<table id="items">
+
+<thead>
+
+<tr>
+
+<th width="6%">Sr</th>
+<th width="44%">Item Description</th>
+<th width="15%">Qty</th>
+<th width="15%">Rate</th>
+<th width="15%">Amount</th>
+<th class="no-print" width="5%">Del</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td>1</td>
+
+<td><input class="itemInput"></td>
+
+<td><input type="number" min="0" class="itemInput qty" oninput="calculate()"></td>
+
+<td><input type="number" min="0" class="itemInput rate" oninput="calculate()"></td>
+
+<td class="amount">0</td>
+
+<td class="no-print"><button class="deleteBtn" onclick="deleteRow(this)">X</button></td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<button class="no-print" onclick="addItem()">Add Item</button>
+
+<br><br>
+
+<div class="no-print">
+
+GST %
+
+<input type="number" id="gst" value="18" min="0" oninput="calculate()">
+
+</div>
+
+<div class="totals">
+
+<table>
+
+<tr>
+<td>Subtotal</td>
+<td>₹ <span id="subtotal">0</span></td>
+</tr>
+
+<tr>
+<td>CGST (<span id="cgstPercent">9</span>%)</td>
+<td>₹ <span id="cgst">0</span></td>
+</tr>
+
+<tr>
+<td>SGST (<span id="sgstPercent">9</span>%)</td>
+<td>₹ <span id="sgst">0</span></td>
+</tr>
+
+<tr>
+<td>Round Off</td>
+<td>₹ <span id="roundoff">0</span></td>
+</tr>
+
+<tr class="totalRow">
+<td>Final Total</td>
+<td>₹ <span id="total">0</span></td>
+</tr>
+
+</table>
+
+</div>
+
+<div class="words">
+Amount in Words : <span id="amountWords">Zero Rupees Only</span>
+</div>
+
+<button class="no-print" onclick="window.print()">Export PDF</button>
+
+</div>
+
+<script>
+
+function numberToWords(num){
+
+if(num===0) return "Zero Rupees Only";
+
+const ones=[
+"", "One","Two","Three","Four","Five","Six",
+"Seven","Eight","Nine","Ten","Eleven","Twelve",
+"Thirteen","Fourteen","Fifteen","Sixteen",
+"Seventeen","Eighteen","Nineteen"
+];
+
+const tens=[
+"","","Twenty","Thirty","Forty","Fifty",
+"Sixty","Seventy","Eighty","Ninety"
+];
+
+function twoDigits(n){
+if(n<20) return ones[n];
+return tens[Math.floor(n/10)]+" "+ones[n%10];
+}
+
+function threeDigits(n){
+
+let str="";
+
+if(Math.floor(n/100)>0){
+str+=ones[Math.floor(n/100)]+" Hundred ";
+n=n%100;
+}
+
+if(n>0) str+=twoDigits(n)+" ";
+
+return str;
+
+}
+
+let words="";
+
+let crore=Math.floor(num/10000000);
+num%=10000000;
+
+let lakh=Math.floor(num/100000);
+num%=100000;
+
+let thousand=Math.floor(num/1000);
+num%=1000;
+
+let hundred=num;
+
+if(crore) words+=threeDigits(crore)+"Crore ";
+if(lakh) words+=threeDigits(lakh)+"Lakh ";
+if(thousand) words+=threeDigits(thousand)+"Thousand ";
+if(hundred) words+=threeDigits(hundred);
+
+return words.trim()+" Rupees Only";
+
+}
+
+function calculate(){
+
+let rows=document.querySelectorAll("#items tbody tr")
+
+let subtotal=0
+
+rows.forEach((row,index)=>{
+
+row.cells[0].innerText=index+1
+
+let qty=row.querySelector(".qty")?.value || 0
+let rate=row.querySelector(".rate")?.value || 0
+
+qty=Math.max(0,qty)
+rate=Math.max(0,rate)
+
+let amount=qty*rate
+
+row.querySelector(".amount").innerText=amount.toFixed(2)
+
+subtotal+=amount
+
+})
+
+document.getElementById("subtotal").innerText=subtotal.toFixed(2)
+
+let gst=document.getElementById("gst").value || 0
+
+let half=gst/2
+
+document.getElementById("cgstPercent").innerText=half
+document.getElementById("sgstPercent").innerText=half
+
+let cgst=subtotal*(half/100)
+let sgst=subtotal*(half/100)
+
+document.getElementById("cgst").innerText=cgst.toFixed(2)
+document.getElementById("sgst").innerText=sgst.toFixed(2)
+
+let total=subtotal+cgst+sgst
+
+let roundedTotal=Math.round(total)
+
+let roundOff=roundedTotal-total
+
+document.getElementById("roundoff").innerText=roundOff.toFixed(2)
+
+document.getElementById("total").innerText=roundedTotal
+
+document.getElementById("estimatedBill").innerText=roundedTotal
+
+document.getElementById("amountWords").innerText=numberToWords(roundedTotal)
+
+}
+
+function addItem(){
+
+let table=document.querySelector("#items tbody")
+
+let row=table.insertRow()
+
+row.innerHTML=`
+
+<td></td>
+<td><input class="itemInput"></td>
+<td><input type="number" min="0" class="itemInput qty" oninput="calculate()"></td>
+<td><input type="number" min="0" class="itemInput rate" oninput="calculate()"></td>
+<td class="amount">0</td>
+<td class="no-print"><button class="deleteBtn" onclick="deleteRow(this)">X</button></td>
+
+`
+
+calculate()
+
+}
+
+function deleteRow(btn){
+
+btn.parentElement.parentElement.remove()
+
+calculate()
+
+}
+
+function changeFirm(){
+
+let firm=document.getElementById("firm").value
+let header=document.getElementById("letterhead")
+
+if(firm=="savaliya"){
+
+header.innerHTML=`
+<div class="companyName">SAVALIYA METAL MART</div>
+<div class="companyInfo">
+WHOLESALER OF ALL KIND OF METAL<br>
+Near Gokul Shopping Center, Kachhiyawad, Nadiad<br>
+Mobile: 9428486708<br>
+GST No: 24AHNPS0574M1ZS
+</div>
+`
+
+}
+
+if(firm=="narayan"){
+
+header.innerHTML=`
+<div class="companyName">NARAYAN TRADING COMPANY</div>
+<div class="companyInfo">
+All Kinds of Metal Merchant & Gift Articles<br>
+Near Gokul Shopping Center, Kachhiyawad, Nadiad<br>
+Mobile: 9428486708<br>
+GST No: hfbe
+</div>
+`
+
+}
+
+if(firm=="ambica"){
+
+header.innerHTML=`
+<div class="companyName">AMBICA SALES AGENCY</div>
+<div class="companyInfo">
+Kachhiyawad, Nadiad<br>
+Mobile: 9428486708<br>
+GST No: 232
+</div>
+`
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
