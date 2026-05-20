@@ -10,14 +10,15 @@
 body{
 font-family:Arial;
 background:#f4f4f4;
-padding:20px;
+margin:0;
+padding:10px;
 }
 
 .container{
 max-width:900px;
 margin:auto;
 background:white;
-padding:25px;
+padding:20px;
 box-shadow:0 0 10px rgba(0,0,0,0.1);
 }
 
@@ -29,50 +30,56 @@ margin-bottom:15px;
 }
 
 .companyName{
-font-size:28px;
+font-size:24px;
 font-weight:bold;
 }
 
 .companyInfo{
 font-size:13px;
-margin-top:5px;
 }
 
 .title{
 text-align:center;
-font-size:24px;
+font-size:22px;
 font-weight:bold;
 margin:15px 0;
 }
 
 .topSection{
 display:flex;
-justify-content:space-between;
-margin-bottom:20px;
+flex-wrap:wrap;
+gap:10px;
 }
 
 .leftBox,.rightBox{
-width:48%;
+flex:1;
+min-width:200px;
 }
 
 .billBox{
-font-size:18px;
+font-size:16px;
 font-weight:bold;
 margin-top:10px;
 }
 
-input{
+input,select{
 width:100%;
-padding:8px;
+padding:10px;
 border:2px solid #444;
 background:#fafafa;
 box-sizing:border-box;
+font-size:16px;
+}
+
+.tableWrapper{
+width:100%;
+overflow-x:auto;
 }
 
 table{
 width:100%;
 border-collapse:collapse;
-table-layout:fixed;
+min-width:750px;
 }
 
 th{
@@ -80,6 +87,7 @@ background:#333;
 color:white;
 padding:10px;
 border:2px solid black;
+font-size:14px;
 }
 
 td{
@@ -92,6 +100,7 @@ width:100%;
 padding:8px;
 border:1px solid #777;
 background:#fff8dc;
+font-size:15px;
 box-sizing:border-box;
 }
 
@@ -103,15 +112,17 @@ outline:none;
 .amount{
 text-align:right;
 padding-right:8px;
+font-weight:bold;
 }
 
 button{
 margin-top:10px;
-padding:8px 15px;
+padding:10px 15px;
 border:none;
 background:#333;
 color:white;
 cursor:pointer;
+font-size:15px;
 }
 
 .deleteBtn{
@@ -119,20 +130,66 @@ background:#cc0000;
 }
 
 .totals{
-width:360px;
+width:100%;
+max-width:340px;
 margin-left:auto;
 margin-top:20px;
+overflow:hidden;
+}
+
+.totals table{
+width:100%;
+table-layout:fixed;
+border-collapse:collapse;
+min-width:auto;
 }
 
 .totals td{
 border:2px solid black;
 padding:8px;
+font-size:14px;
+word-wrap:break-word;
 }
 
 .totalRow{
 background:#333;
 color:white;
 font-weight:bold;
+}
+
+.bottomSection{
+margin-top:20px;
+display:flex;
+flex-wrap:wrap;
+gap:20px;
+}
+
+.notesBox{
+width:100%;
+}
+
+.notesBox h3{
+margin-bottom:10px;
+font-size:17px;
+border-bottom:2px solid #444;
+padding-bottom:5px;
+}
+
+textarea{
+width:100%;
+min-height:120px;
+padding:10px;
+border:2px solid #444;
+background:#fafafa;
+font-size:15px;
+resize:vertical;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+textarea:focus{
+outline:none;
+background:#fff8dc;
 }
 
 .words{
@@ -157,6 +214,21 @@ box-shadow:none;
 padding:0;
 }
 
+textarea{
+border:none !important;
+background:transparent !important;
+resize:none;
+overflow:hidden;
+padding:0;
+min-height:auto;
+height:auto;
+font-size:14px;
+}
+
+.totals{
+max-width:320px;
+}
+
 }
 
 </style>
@@ -168,9 +240,11 @@ padding:0;
 <div class="container">
 
 <select id="firm" class="no-print" onchange="changeFirm()">
+
 <option value="savaliya">Savaliya Metal Mart</option>
 <option value="narayan">Narayan Trading Company</option>
 <option value="ambica">Ambica Sales Agency</option>
+
 </select>
 
 <div class="letterhead" id="letterhead">
@@ -210,6 +284,8 @@ Estimated Bill : ₹ <span id="estimatedBill">0</span>
 
 </div>
 
+<div class="tableWrapper">
+
 <table id="items">
 
 <thead>
@@ -217,11 +293,12 @@ Estimated Bill : ₹ <span id="estimatedBill">0</span>
 <tr>
 
 <th width="6%">Sr</th>
-<th width="44%">Item Description</th>
-<th width="15%">Qty</th>
-<th width="15%">Rate</th>
-<th width="15%">Amount</th>
-<th class="no-print" width="5%">Del</th>
+<th width="38%">Item Description</th>
+<th width="10%">Qty</th>
+<th width="12%">Rate</th>
+<th width="12%">GST %</th>
+<th width="17%">Amount</th>
+<th class="no-print" width="5%">X</th>
 
 </tr>
 
@@ -233,15 +310,37 @@ Estimated Bill : ₹ <span id="estimatedBill">0</span>
 
 <td>1</td>
 
-<td><input class="itemInput"></td>
+<td>
+<input class="itemInput">
+</td>
 
-<td><input type="number" min="0" class="itemInput qty" oninput="calculate()"></td>
+<td>
+<input type="number" min="0" class="itemInput qty" oninput="calculate()">
+</td>
 
-<td><input type="number" min="0" class="itemInput rate" oninput="calculate()"></td>
+<td>
+<input type="number" min="0" class="itemInput rate" oninput="calculate()">
+</td>
+
+<td>
+
+<select class="itemInput gstSelect" onchange="calculate()">
+
+<option value="0">0%</option>
+<option value="5">5%</option>
+<option value="12">12%</option>
+<option value="18" selected>18%</option>
+<option value="28">28%</option>
+
+</select>
+
+</td>
 
 <td class="amount">0</td>
 
-<td class="no-print"><button class="deleteBtn" onclick="deleteRow(this)">X</button></td>
+<td class="no-print">
+<button class="deleteBtn" onclick="deleteRow(this)">X</button>
+</td>
 
 </tr>
 
@@ -249,17 +348,9 @@ Estimated Bill : ₹ <span id="estimatedBill">0</span>
 
 </table>
 
-<button class="no-print" onclick="addItem()">Add Item</button>
-
-<br><br>
-
-<div class="no-print">
-
-GST %
-
-<input type="number" id="gst" value="18" min="0" oninput="calculate()">
-
 </div>
+
+<button class="no-print" onclick="addItem()">Add Item</button>
 
 <div class="totals">
 
@@ -271,12 +362,12 @@ GST %
 </tr>
 
 <tr>
-<td>CGST (<span id="cgstPercent">9</span>%)</td>
+<td>CGST</td>
 <td>₹ <span id="cgst">0</span></td>
 </tr>
 
 <tr>
-<td>SGST (<span id="sgstPercent">9</span>%)</td>
+<td>SGST</td>
 <td>₹ <span id="sgst">0</span></td>
 </tr>
 
@@ -296,6 +387,20 @@ GST %
 
 <div class="words">
 Amount in Words : <span id="amountWords">Zero Rupees Only</span>
+</div>
+
+<hr style="margin-top:25px;border:1px dashed #444;">
+
+<div class="bottomSection">
+
+<div class="notesBox">
+
+<h3>Terms & Conditions</h3>
+
+<textarea id="notes" placeholder="Write terms & conditions here..."></textarea>
+
+</div>
+
 </div>
 
 <button class="no-print" onclick="window.print()">Export PDF</button>
@@ -367,13 +472,16 @@ function calculate(){
 let rows=document.querySelectorAll("#items tbody tr")
 
 let subtotal=0
+let totalCGST=0
+let totalSGST=0
 
 rows.forEach((row,index)=>{
 
 row.cells[0].innerText=index+1
 
-let qty=row.querySelector(".qty")?.value || 0
-let rate=row.querySelector(".rate")?.value || 0
+let qty=parseFloat(row.querySelector(".qty")?.value) || 0
+let rate=parseFloat(row.querySelector(".rate")?.value) || 0
+let gst=parseFloat(row.querySelector(".gstSelect")?.value) || 0
 
 qty=Math.max(0,qty)
 rate=Math.max(0,rate)
@@ -384,24 +492,23 @@ row.querySelector(".amount").innerText=amount.toFixed(2)
 
 subtotal+=amount
 
+let halfGST=gst/2
+
+let cgst=amount*(halfGST/100)
+let sgst=amount*(halfGST/100)
+
+totalCGST+=cgst
+totalSGST+=sgst
+
 })
 
 document.getElementById("subtotal").innerText=subtotal.toFixed(2)
 
-let gst=document.getElementById("gst").value || 0
+document.getElementById("cgst").innerText=totalCGST.toFixed(2)
 
-let half=gst/2
+document.getElementById("sgst").innerText=totalSGST.toFixed(2)
 
-document.getElementById("cgstPercent").innerText=half
-document.getElementById("sgstPercent").innerText=half
-
-let cgst=subtotal*(half/100)
-let sgst=subtotal*(half/100)
-
-document.getElementById("cgst").innerText=cgst.toFixed(2)
-document.getElementById("sgst").innerText=sgst.toFixed(2)
-
-let total=subtotal+cgst+sgst
+let total=subtotal+totalCGST+totalSGST
 
 let roundedTotal=Math.round(total)
 
@@ -426,11 +533,38 @@ let row=table.insertRow()
 row.innerHTML=`
 
 <td></td>
-<td><input class="itemInput"></td>
-<td><input type="number" min="0" class="itemInput qty" oninput="calculate()"></td>
-<td><input type="number" min="0" class="itemInput rate" oninput="calculate()"></td>
+
+<td>
+<input class="itemInput">
+</td>
+
+<td>
+<input type="number" min="0" class="itemInput qty" oninput="calculate()">
+</td>
+
+<td>
+<input type="number" min="0" class="itemInput rate" oninput="calculate()">
+</td>
+
+<td>
+
+<select class="itemInput gstSelect" onchange="calculate()">
+
+<option value="0">0%</option>
+<option value="5">5%</option>
+<option value="12">12%</option>
+<option value="18" selected>18%</option>
+<option value="28">28%</option>
+
+</select>
+
+</td>
+
 <td class="amount">0</td>
-<td class="no-print"><button class="deleteBtn" onclick="deleteRow(this)">X</button></td>
+
+<td class="no-print">
+<button class="deleteBtn" onclick="deleteRow(this)">X</button>
+</td>
 
 `
 
