@@ -15,11 +15,12 @@ padding:10px;
 }
 
 .container{
-max-width:900px;
+max-width:850px;
 margin:auto;
 background:white;
-padding:20px;
+padding:18px;
 box-shadow:0 0 10px rgba(0,0,0,0.1);
+box-sizing:border-box;
 }
 
 .letterhead{
@@ -36,6 +37,7 @@ font-weight:bold;
 
 .companyInfo{
 font-size:13px;
+line-height:1.5;
 }
 
 .title{
@@ -49,26 +51,28 @@ margin:15px 0;
 display:flex;
 flex-wrap:wrap;
 gap:10px;
+margin-bottom:15px;
 }
 
 .leftBox,.rightBox{
 flex:1;
-min-width:200px;
+min-width:220px;
 }
 
 .billBox{
-font-size:16px;
+font-size:17px;
 font-weight:bold;
 margin-top:10px;
 }
 
 input,select{
 width:100%;
-padding:10px;
+padding:9px;
 border:2px solid #444;
 background:#fafafa;
 box-sizing:border-box;
-font-size:16px;
+font-size:15px;
+border-radius:4px;
 }
 
 .tableWrapper{
@@ -79,15 +83,25 @@ overflow-x:auto;
 table{
 width:100%;
 border-collapse:collapse;
-min-width:750px;
+table-layout:fixed;
+}
+
+#items{
+font-size:13px;
+}
+
+#items th,
+#items td{
+word-wrap:break-word;
+overflow-wrap:break-word;
 }
 
 th{
 background:#333;
 color:white;
-padding:10px;
+padding:8px;
 border:2px solid black;
-font-size:14px;
+font-size:13px;
 }
 
 td{
@@ -97,11 +111,12 @@ padding:4px;
 
 .itemInput{
 width:100%;
-padding:8px;
+padding:7px;
 border:1px solid #777;
 background:#fff8dc;
-font-size:15px;
+font-size:14px;
 box-sizing:border-box;
+border-radius:4px;
 }
 
 .itemInput:focus{
@@ -122,7 +137,8 @@ border:none;
 background:#333;
 color:white;
 cursor:pointer;
-font-size:15px;
+font-size:14px;
+border-radius:5px;
 }
 
 .deleteBtn{
@@ -131,7 +147,7 @@ background:#cc0000;
 
 .totals{
 width:100%;
-max-width:340px;
+max-width:320px;
 margin-left:auto;
 margin-top:20px;
 overflow:hidden;
@@ -141,13 +157,12 @@ overflow:hidden;
 width:100%;
 table-layout:fixed;
 border-collapse:collapse;
-min-width:auto;
 }
 
 .totals td{
 border:2px solid black;
 padding:8px;
-font-size:14px;
+font-size:13px;
 word-wrap:break-word;
 }
 
@@ -159,16 +174,19 @@ font-weight:bold;
 
 .bottomSection{
 margin-top:20px;
-display:flex;
-flex-wrap:wrap;
-gap:20px;
 }
 
 .notesBox{
 width:100%;
+background:#f8f8f8;
+border:2px solid #444;
+padding:15px;
+border-radius:8px;
+box-sizing:border-box;
 }
 
 .notesBox h3{
+margin-top:0;
 margin-bottom:10px;
 font-size:17px;
 border-bottom:2px solid #444;
@@ -178,28 +196,38 @@ padding-bottom:5px;
 textarea{
 width:100%;
 min-height:120px;
-padding:10px;
-border:2px solid #444;
-background:#fafafa;
+padding:12px;
+border:1px solid #999;
+background:white;
 font-size:15px;
 resize:vertical;
 box-sizing:border-box;
 font-family:Arial;
+border-radius:6px;
+line-height:1.6;
 }
 
 textarea:focus{
 outline:none;
-background:#fff8dc;
+background:#fffef2;
+border:2px solid #444;
 }
 
 .words{
 margin-top:15px;
 font-weight:bold;
+font-size:14px;
+line-height:1.5;
 }
 
 .no-print{}
 
 @media print{
+
+@page{
+size:A4;
+margin:10mm;
+}
 
 .no-print{
 display:none !important;
@@ -207,11 +235,13 @@ display:none !important;
 
 body{
 background:white;
+zoom:0.92;
 }
 
 .container{
 box-shadow:none;
 padding:0;
+max-width:100%;
 }
 
 textarea{
@@ -222,11 +252,12 @@ overflow:hidden;
 padding:0;
 min-height:auto;
 height:auto;
-font-size:14px;
+font-size:13px;
 }
 
-.totals{
-max-width:320px;
+.notesBox{
+border:2px solid #444;
+background:#f8f8f8 !important;
 }
 
 }
@@ -292,12 +323,12 @@ Estimated Bill : ₹ <span id="estimatedBill">0</span>
 
 <tr>
 
-<th width="6%">Sr</th>
+<th width="5%">Sr</th>
 <th width="38%">Item Description</th>
 <th width="10%">Qty</th>
 <th width="12%">Rate</th>
-<th width="12%">GST %</th>
-<th width="17%">Amount</th>
+<th width="18%">Amount</th>
+<th width="10%">GST</th>
 <th class="no-print" width="5%">X</th>
 
 </tr>
@@ -322,6 +353,8 @@ Estimated Bill : ₹ <span id="estimatedBill">0</span>
 <input type="number" min="0" class="itemInput rate" oninput="calculate()">
 </td>
 
+<td class="amount">0</td>
+
 <td>
 
 <select class="itemInput gstSelect" onchange="calculate()">
@@ -335,8 +368,6 @@ Estimated Bill : ₹ <span id="estimatedBill">0</span>
 </select>
 
 </td>
-
-<td class="amount">0</td>
 
 <td class="no-print">
 <button class="deleteBtn" onclick="deleteRow(this)">X</button>
@@ -391,7 +422,7 @@ Amount in Words : <span id="amountWords">Zero Rupees Only</span>
 
 <hr style="margin-top:25px;border:1px dashed #444;">
 
-<div class="bottomSection">
+<div class="bottomSection" id="notesSection">
 
 <div class="notesBox">
 
@@ -546,6 +577,8 @@ row.innerHTML=`
 <input type="number" min="0" class="itemInput rate" oninput="calculate()">
 </td>
 
+<td class="amount">0</td>
+
 <td>
 
 <select class="itemInput gstSelect" onchange="calculate()">
@@ -559,8 +592,6 @@ row.innerHTML=`
 </select>
 
 </td>
-
-<td class="amount">0</td>
 
 <td class="no-print">
 <button class="deleteBtn" onclick="deleteRow(this)">X</button>
@@ -624,6 +655,20 @@ GST No: 232
 </div>
 `
 
+}
+
+}
+
+window.onbeforeprint = function(){
+
+let notes=document.getElementById("notes").value.trim()
+
+let notesSection=document.getElementById("notesSection")
+
+if(notes===""){
+notesSection.style.display="none"
+}else{
+notesSection.style.display="block"
 }
 
 }
